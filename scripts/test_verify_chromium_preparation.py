@@ -1,6 +1,7 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -59,7 +60,15 @@ class InterruptedPreparationTests(unittest.TestCase):
                 else:
                     path=source/FRONTEND/'third_party/esbuild';path.parent.mkdir(parents=True)
                     (source/FRONTEND/'.git/info/exclude').write_text('third_party/esbuild\n')
-                    path.symlink_to(source/'missing',target_is_directory=True)
+                    target=source/'missing'
+                    if os.name=='nt':
+                        # Junctions need no extra standard-user symlink right.
+                        target.mkdir()
+                        subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',
+                            "$ErrorActionPreference='Stop'; New-Item -ItemType Junction -Path $env:BO_TEST_LINK -Target $env:BO_TEST_TARGET | Out-Null"],
+                            env={**os.environ,'BO_TEST_LINK':str(path),'BO_TEST_TARGET':str(target)},check=True,capture_output=True,timeout=30)
+                        target.rmdir()
+                    else:path.symlink_to(target,target_is_directory=True)
                 with self.assertRaises(RuntimeError):verify(source,core,family,rev)
 
     def test_unknown_asset_and_dirty_stock_are_rejected(self):
