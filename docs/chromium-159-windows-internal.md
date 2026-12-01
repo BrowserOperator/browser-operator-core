@@ -82,3 +82,11 @@ Provider conversations were not exercised because the disposable profile had no
 provider credentials. Windows upgrade installation and Windows 10/11 client
 hardware qualification remain separate gates. No release or updater catalog
 promotion was performed.
+
+The separate158-to159 native upgrade qualification is being prepared in private
+CI and Omaha companion PRs. The toolbar verifier now accepts an explicit
+`-ExistingProfile` mode for testing the same profile after native Relaunch,
+closing a restored panel before exercising open/close/reopen. Fresh-profile
+qualification still requires welcome Skip. This changes only the verifier, not
+the compiled application or its recorded source/installer identity. Actual
+Windows upgrade installation remains pending; no release/promotion is authorized.

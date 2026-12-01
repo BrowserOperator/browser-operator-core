@@ -1,4 +1,4 @@
-param([int]$BrowserPid,[string]$Endpoint,[string]$Artifacts)
+param([int]$BrowserPid,[string]$Endpoint,[string]$Artifacts,[switch]$ExistingProfile)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Drawing
 Add-Type @'
@@ -46,6 +46,14 @@ function Invoke-NamedControl {
 function Get-PanelTarget {
     @((Invoke-RestMethod "$Endpoint/json/list") | Where-Object { $_.url -like 'devtools://*' })
 }
+if ($ExistingProfile -and @(Get-PanelTarget).Count -gt 0) {
+    Invoke-NamedControl 'Close Chat Window'
+    for ($attempt=0;$attempt -lt 60;$attempt++) {
+        if (@(Get-PanelTarget).Count -eq 0) { break }
+        Start-Sleep -Milliseconds 250
+    }
+    if (@(Get-PanelTarget).Count -ne 0) { throw 'Restored AI panel did not close before toolbar qualification' }
+}
 Invoke-NamedControl
 $opened = @()
 for ($n=0;$n -lt 60;$n++) {
@@ -80,7 +88,7 @@ if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants,$welcomeConditio
     }
     if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants,$welcomeCondition)) { throw 'Welcome Skip did not reveal the AI panel' }
 }
-if (!$welcomeDismissed) { throw 'A fresh qualification profile must exercise welcome Skip' }
+if (!$welcomeDismissed -and !$ExistingProfile) { throw 'A fresh qualification profile must exercise welcome Skip' }
 Invoke-NamedControl 'Close Chat Window'
 for ($attempt=0;$attempt -lt 60;$attempt++) {
     if (@(Get-PanelTarget).Count -eq 0) { break }
@@ -113,4 +121,4 @@ try {
     if ($colors.Count -lt 10) { throw 'Native window capture is blank; desktop rendering is unverified' }
     $bitmap.Save((Join-Path $Artifacts 'native-toolbar-panel.png'),[Drawing.Imaging.ImageFormat]::Png)
 } finally { $graphics.Dispose(); $bitmap.Dispose() }
-@{passed=$true; action='UI Automation toolbar open, welcome Skip, panel close and toolbar reopen'; welcome_skipped=$welcomeDismissed; reopened=$true; accessible_name='AI Assistant'; frontend_urls=@($opened | ForEach-Object {$_.url}); width=$width; height=$height} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Artifacts 'native-toolbar-report.json')
+@{passed=$true; action='UI Automation toolbar open, optional welcome Skip, panel close and toolbar reopen'; existing_profile=[bool]$ExistingProfile; welcome_skipped=$welcomeDismissed; reopened=$true; accessible_name='AI Assistant'; frontend_urls=@($opened | ForEach-Object {$_.url}); width=$width; height=$height} | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Artifacts 'native-toolbar-report.json')
