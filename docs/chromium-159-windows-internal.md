@@ -10,6 +10,12 @@ The Windows native patch is ported from the qualified158 source at
 updater, COM and mutex identities. The159 DevTools optional initiator and stock
 security policy remain in place. macOS inputs and completed DMGs are separate.
 
+The fork intentionally has an empty historical tracing-IID cleanup list. Its
+qualified 158 and 159 builds use the same Browser Operator tracing IID. The unused
+copied Chromium legacy IID belongs to Chromium; putting it into the cleanup list
+would remove that other product's machine-level COM/TypeLib registrations. Only
+verified historical Browser Operator identities may be added to that list.
+
 The shared build driver pins the upstream tag, frontend and helper revisions,
 patch family, branding archive, GN configuration and trust roots. Its Windows
 build stage compiles the browser, mini-installer and updater, verifies embedded
