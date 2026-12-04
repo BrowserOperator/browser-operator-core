@@ -79,14 +79,51 @@ marking qualification passed. These notes were added after building; the built
 frontend revision above remains the artifact's source identity.
 
 Provider conversations were not exercised because the disposable profile had no
-provider credentials. Windows upgrade installation and Windows 10/11 client
-hardware qualification remain separate gates. No release or updater catalog
+provider credentials. Windows 10/11 client
+hardware qualification remains a separate gate. No release or updater catalog
 promotion was performed.
 
-The separate158-to159 native upgrade qualification is being prepared in private
-CI and Omaha companion PRs. The toolbar verifier now accepts an explicit
+The separate158-to159 native upgrade test ran December4 in private
+CI and Omaha companion PRs. The toolbar verifier accepts an explicit
 `-ExistingProfile` mode for testing the same profile after native Relaunch,
 closing a restored panel before exercising open/close/reopen. Fresh-profile
 qualification still requires welcome Skip. This changes only the verifier, not
 the compiled application or its recorded source/installer identity. Actual
-Windows upgrade installation remains pending; no release/promotion is authorized.
+Windows upgrade installation is now proven within the isolated test transport;
+no release/promotion is authorized.
+
+## Actual native158 to159 update: passed with an onboarding issue
+
+Windows Server2022 x64, standard interactive non-admin user: the unchanged158
+updater downloaded and verified the correct131717335-byte CRX, executed its
+unsigned159 installer and reported a fresh native result3. The packaged target
+was never launched manually. The real About Relaunch control started159 with
+PID3868 instead of4204; native registry and running engine both read159.0.8154.13.
+The same profile path and HTTPS localStorage sentinel survived. Authenticode
+remainedNotSigned. AI toolbar open/close/reopen, real JavaScript/accessibility/
+screenshot tools, native version banner/update entry and privileged-URL denials
+passed; final About/native result4 reported159 up to date. Native screenshots
+were inspected.
+
+Both negative tests are independently evidenced: corrupt CUP was rejected with
+native-10000 for the exact matching request digest and no package attempt;
+wrong-publisher CRX was fully downloaded and rejected with unpack2/2/8. The
+request-hash/PID/thread/timestamp-bound native log is required because update
+check failures do not necessarily send application event pings.
+
+**Known issue:** welcome Skip was needed again after the update, despite having
+been completed on158. AI onboarding persistence therefore failed/is unqualified;
+the cause is not established. The same-profile HTTPS sentinel does not prove
+DevTools-origin preference persistence. The original strict failed aggregate is
+retained. The separate native-scope audit passes installation/app/toolbar while
+recording`onboarding_preserved=false` and`all_checks_passed=false`. This candidate
+is not fully qualified or release-ready.
+
+The immutable67-file archive SHA256 is
+`85cda79e24319cc9b8958a5325efe2669c270362aa0a66c58843e47119828b91`.
+Private CI PR12 and Omaha PR2 contain the scripted qualification and evidence
+rules. The VM,60GB disk, staging service, exact secret binding, dedicated
+identities/network/image were removed; production revision00004-r4h was unchanged.
+Temporary RDP credentials and test TLS private keys were deleted. Both attempts
+used the originalUSD2 total approval, with no deadline extension. No public/private
+release asset replacement, tag/release or production promotion was performed.
