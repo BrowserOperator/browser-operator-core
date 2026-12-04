@@ -78,6 +78,14 @@ if (!$panelReady) { throw 'Native toolbar target exists but the AI panel did not
 $root=[Windows.Automation.AutomationElement]::FromHandle($window)
 $welcomeCondition=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,'Welcome to Browser Operator')
 $welcomeDismissed=$false
+# The outer panel AX node can appear before its onboarding dialog on a cold
+# low-CPU desktop. Wait for the child UI instead of declaring it absent in the
+# first frame. This still requires real welcome Skip for a fresh qualification.
+for ($attempt=0;$attempt -lt 60;$attempt++) {
+    $root=[Windows.Automation.AutomationElement]::FromHandle($window)
+    if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants,$welcomeCondition)) {break}
+    Start-Sleep -Milliseconds 250
+}
 if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants,$welcomeCondition)) {
     Invoke-NamedControl 'Skip'
     $welcomeDismissed=$true
@@ -88,7 +96,12 @@ if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants,$welcomeConditio
     }
     if ($root.FindFirst([Windows.Automation.TreeScope]::Descendants,$welcomeCondition)) { throw 'Welcome Skip did not reveal the AI panel' }
 }
-if (!$welcomeDismissed -and !$ExistingProfile) { throw 'A fresh qualification profile must exercise welcome Skip' }
+if (!$welcomeDismissed -and !$ExistingProfile) {
+    $root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition) |
+        ForEach-Object { @{name=$_.Current.Name;type=$_.Current.ControlType.ProgrammaticName;offscreen=$_.Current.IsOffscreen} } |
+        ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 (Join-Path $Artifacts 'native-welcome-controls-on-failure.json')
+    throw 'A fresh qualification profile must exercise welcome Skip'
+}
 Invoke-NamedControl 'Close Chat Window'
 for ($attempt=0;$attempt -lt 60;$attempt++) {
     if (@(Get-PanelTarget).Count -eq 0) { break }
